@@ -1,0 +1,1673 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OmniSci - เครื่องคิดเลขวิทยาศาสตร์ออนไลน์</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(156, 163, 175, 0.4);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(156, 163, 175, 0.6);
+    }
+    .key-btn {
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+    .key-btn:active {
+      transform: scale(0.96);
+    }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen font-sans transition-colors duration-200 flex flex-col justify-between">
+
+  <!-- Top App Navigation Bar -->
+  <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-30 px-4 py-2.5">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-3">
+      <!-- Logo / Title -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold shadow-md shadow-indigo-500/20 text-lg">
+          ∫
+        </div>
+        <div>
+          <h1 class="text-base font-bold tracking-tight text-white flex items-center gap-1.5 leading-tight">
+            OmniSci <span class="text-xs px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-400 font-medium">วิทยาศาสตร์</span>
+          </h1>
+          <p class="text-[11px] text-slate-400 hidden sm:block">เครื่องคิดเลขวิทยาศาสตร์ & พล็อตกราฟฟังก์ชัน</p>
+        </div>
+      </div>
+
+      <!-- App Tabs -->
+      <div class="flex items-center p-1 bg-slate-800/80 rounded-xl border border-slate-700/60 text-xs font-medium">
+        <button id="tabCalcBtn" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold transition-all flex items-center gap-1.5 shadow-sm">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+          <span>เครื่องคิดเลข</span>
+        </button>
+        <button id="tabGraphBtn" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition-all flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"></path></svg>
+          <span>กราฟ f(x)</span>
+        </button>
+      </div>
+
+      <!-- Action Icons: Sound, Theme, History, Shortcuts -->
+      <div class="flex items-center gap-1">
+        <!-- Sound Toggle -->
+        <button id="soundToggleBtn" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors" title="เปิด/ปิดเสียงกดปุ่ม">
+          <svg id="soundIconOn" class="w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
+          <svg id="soundIconOff" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"></path></svg>
+        </button>
+
+        <!-- Keyboard Help -->
+        <button id="keyboardHelpBtn" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors" title="คีย์ลัดแป้นพิมพ์">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
+        </button>
+
+        <!-- History Drawer Button -->
+        <button id="historyToggleBtn" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors relative" title="ประวัติการคำนวณ">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+          <span id="historyBadge" class="hidden absolute top-1 right-1 w-2 h-2 rounded-full bg-indigo-500 ring-2 ring-slate-900"></span>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button id="themeToggleBtn" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors" title="เปลี่ยนธีม">
+          <svg id="themeIconSun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 9h-1m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+          <svg id="themeIconMoon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-5xl w-full mx-auto p-3 sm:p-4 md:p-6 flex flex-col justify-center">
+
+    <!-- VIEW 1: Scientific Calculator -->
+    <div id="calculatorView" class="w-full max-w-4xl mx-auto flex flex-col gap-3">
+
+      <!-- Display Box -->
+      <div class="bg-slate-950/80 rounded-2xl p-4 sm:p-5 border border-slate-800 shadow-xl relative overflow-hidden backdrop-blur-sm">
+        <!-- Top Status Indicators Bar -->
+        <div class="flex items-center justify-between text-xs font-mono mb-2 text-slate-400">
+          <div class="flex items-center gap-2">
+            <!-- Angle Mode Switch: DEG / RAD -->
+            <div class="inline-flex rounded-md p-0.5 bg-slate-900 border border-slate-800">
+              <button id="degBtn" class="px-2 py-0.5 rounded text-[11px] font-bold bg-indigo-600 text-white transition-all shadow-sm">DEG</button>
+              <button id="radBtn" class="px-2 py-0.5 rounded text-[11px] font-bold text-slate-400 hover:text-white transition-all">RAD</button>
+            </div>
+
+            <!-- 2nd Mode Indicator -->
+            <span id="badge2nd" class="hidden px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30">2ND</span>
+
+            <!-- Memory Indicator -->
+            <span id="badgeMemory" class="hidden px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 cursor-pointer" title="คลิกเพื่อดูค่า Memory">M</span>
+          </div>
+
+          <!-- Quick Actions: Copy & Clear History -->
+          <div class="flex items-center gap-2">
+            <span id="livePreview" class="text-indigo-400/90 text-sm font-semibold truncate max-w-[200px]"></span>
+            <button id="copyBtn" class="p-1 rounded text-slate-400 hover:text-white hover:bg-slate-800 transition-colors" title="คัดลอกผลลัพธ์">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Expression History Line -->
+        <div id="exprDisplay" class="text-right text-slate-400 font-mono text-sm sm:text-base min-h-[1.5rem] tracking-wider overflow-x-auto whitespace-nowrap scrollbar-none select-text"></div>
+
+        <!-- Main Input & Result Display -->
+        <div class="flex items-baseline justify-end gap-2 mt-1">
+          <div id="mainDisplay" class="text-right text-white font-mono text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight overflow-x-auto whitespace-nowrap scrollbar-none select-text py-1">
+            0
+          </div>
+        </div>
+
+        <!-- Error Message Banner -->
+        <div id="errorMessage" class="hidden mt-2 py-1 px-2.5 rounded-lg bg-rose-500/20 border border-rose-500/30 text-rose-300 text-xs font-mono flex items-center justify-between">
+          <span id="errorText">ข้อผิดพลาดทางคณิตศาสตร์</span>
+          <button id="dismissErrorBtn" class="text-rose-400 hover:text-rose-200">✕</button>
+        </div>
+      </div>
+
+      <!-- Keypad Container -->
+      <div class="bg-slate-950/60 rounded-2xl p-3 sm:p-4 border border-slate-800 shadow-xl">
+
+        <!-- Top Memory & Mode Toolbar Row -->
+        <div class="grid grid-cols-6 sm:grid-cols-6 gap-1.5 sm:gap-2 mb-2 sm:mb-3">
+          <button id="btn2nd" class="key-btn py-2 px-1 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800/80 hover:bg-slate-700/80 text-amber-300 border border-slate-700/60 transition-all flex items-center justify-center">
+            2nd
+          </button>
+          <button id="btnMC" class="key-btn py-2 px-1 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800/80 hover:bg-slate-700/80 text-slate-300 border border-slate-700/60 transition-all">
+            MC
+          </button>
+          <button id="btnMR" class="key-btn py-2 px-1 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800/80 hover:bg-slate-700/80 text-slate-300 border border-slate-700/60 transition-all">
+            MR
+          </button>
+          <button id="btnMPlus" class="key-btn py-2 px-1 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800/80 hover:bg-slate-700/80 text-slate-300 border border-slate-700/60 transition-all">
+            M+
+          </button>
+          <button id="btnMMinus" class="key-btn py-2 px-1 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800/80 hover:bg-slate-700/80 text-slate-300 border border-slate-700/60 transition-all">
+            M-
+          </button>
+          <button id="btnMS" class="key-btn py-2 px-1 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800/80 hover:bg-slate-700/80 text-slate-300 border border-slate-700/60 transition-all">
+            MS
+          </button>
+        </div>
+
+        <!-- Main Functions & Number Keys Grid -->
+        <!-- On desktop (md:): 8 columns (4 scientific + 4 basic). On mobile: 5 columns -->
+        <div class="grid grid-cols-5 md:grid-cols-8 gap-1.5 sm:gap-2 text-sm sm:text-base font-medium">
+
+          <!-- Row 1 -->
+          <button data-fn="sin" class="key-btn sci-key py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-indigo-300 border border-slate-800/80 transition-all font-mono text-xs sm:text-sm">
+            sin
+          </button>
+          <button data-fn="cos" class="key-btn sci-key py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-indigo-300 border border-slate-800/80 transition-all font-mono text-xs sm:text-sm">
+            cos
+          </button>
+          <button data-fn="tan" class="key-btn sci-key py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-indigo-300 border border-slate-800/80 transition-all font-mono text-xs sm:text-sm">
+            tan
+          </button>
+          <button data-val="π" class="key-btn sci-key py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-indigo-300 border border-slate-800/80 transition-all font-mono text-xs sm:text-sm">
+            π
+          </button>
+          <!-- Mobile breaks or desktop continues -->
+          <button id="btnAC" class="key-btn py-2.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 text-rose-400 font-bold border border-rose-500/30 transition-all text-xs sm:text-sm">
+            AC
+          </button>
+          <button id="btnBackspace" class="key-btn py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700/60 transition-all flex items-center justify-center">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M3 12l6-7h12a2 2 0 012 2v10a2 2 0 01-2 2H9l-6-7z"></path></svg>
+          </button>
+          <button data-val="%" class="key-btn py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700/60 transition-all font-mono">
+            %
+          </button>
+          <button data-val="÷" class="key-btn py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-400 font-bold border border-amber-500/30 transition-all text-lg font-mono">
+            ÷
+          </button>
+
+          <!-- Row 2 -->
+          <button data-fn="ln" class="key-btn sci-key py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-indigo-300 border border-slate-800/80 transition-all font-mono text-xs sm:text-sm">
+            ln
+          </button>
+          <button data-fn="log" class="key-btn sci-key py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-indigo-300 border border-slate-800/80 transition-all font-mono text-xs sm:text-sm">
+            log
+          </button>
+          <button data-fn="sqrt" class="key-btn sci-key py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-indigo-300 border border-slate-800/80 transition-all font-mono text-xs sm:text-sm">
+            √x
+          </button>
+          <button data-val="e" class="key-btn sci-key py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-indigo-300 border border-slate-800/80 transition-all font-mono text-xs sm:text-sm">
+            e
+          </button>
+          <button data-val="7" class="key-btn num-key py-2.5 rounded-xl bg-slate-800/50 hover:bg-slate-800 text-white font-semibold border border-slate-800 transition-all font-mono text-base sm:text-lg">
+            7
+          </button>
+          <button data-val="8" class="key-btn num-key py-2.5 rounded-xl bg-slate-800/50 hover:bg-slate-800 text-white font-semibold border border-slate-800 transition-all font-mono text-base sm:text-lg">
+            8
+          </button>
+          <button data-val="9" class="key-btn num-key py-2.5 rounded-xl bg-slate-800/50 hover:bg-slate-800 text-white font-semibold border border-slate-800 transition-all font-mono text-base sm:text-lg">
+            9
+          </button>
+          <button data-val="×" class="key-btn py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-400 font-bold border border-amber-500/30 transition-all text-lg font-mono">
+            ×
+          </button>
+
+          <!-- Row 3 -->
+          <button data-fn="sqr" class="key-btn sci-key py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-indigo-300 border border-slate-800/80 transition-all font-mono text-xs sm:text-sm">
+            x²
+          </button>
+          <button data-fn="pow" class="key-btn sci-key py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-indigo-300 border border-slate-800/80 transition-all font-mono text-xs sm:text-sm">
+            xʸ
+          </button>
+          <button data-fn="fact" class="key-btn sci-key py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-indigo-300 border border-slate-800/80 transition-all font-mono text-xs sm:text-sm">
+            x!
+          </button>
+          <button data-fn="inv" class="key-btn sci-key py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-indigo-300 border border-slate-800/80 transition-all font-mono text-xs sm:text-sm">
+            1/x
+          </button>
+          <button data-val="4" class="key-btn num-key py-2.5 rounded-xl bg-slate-800/50 hover:bg-slate-800 text-white font-semibold border border-slate-800 transition-all font-mono text-base sm:text-lg">
+            4
+          </button>
+          <button data-val="5" class="key-btn num-key py-2.5 rounded-xl bg-slate-800/50 hover:bg-slate-800 text-white font-semibold border border-slate-800 transition-all font-mono text-base sm:text-lg">
+            5
+          </button>
+          <button data-val="6" class="key-btn num-key py-2.5 rounded-xl bg-slate-800/50 hover:bg-slate-800 text-white font-semibold border border-slate-800 transition-all font-mono text-base sm:text-lg">
+            6
+          </button>
+          <button data-val="-" class="key-btn py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-400 font-bold border border-amber-500/30 transition-all text-lg font-mono">
+            -
+          </button>
+
+          <!-- Row 4 -->
+          <button data-val="(" class="key-btn sci-key py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-indigo-300 border border-slate-800/80 transition-all font-mono text-xs sm:text-sm">
+            (
+          </button>
+          <button data-val=")" class="key-btn sci-key py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-indigo-300 border border-slate-800/80 transition-all font-mono text-xs sm:text-sm">
+            )
+          </button>
+          <button data-fn="abs" class="key-btn sci-key py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-indigo-300 border border-slate-800/80 transition-all font-mono text-xs sm:text-sm">
+            |x|
+          </button>
+          <button data-fn="exp" class="key-btn sci-key py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-indigo-300 border border-slate-800/80 transition-all font-mono text-xs sm:text-sm">
+            exp
+          </button>
+          <button data-val="1" class="key-btn num-key py-2.5 rounded-xl bg-slate-800/50 hover:bg-slate-800 text-white font-semibold border border-slate-800 transition-all font-mono text-base sm:text-lg">
+            1
+          </button>
+          <button data-val="2" class="key-btn num-key py-2.5 rounded-xl bg-slate-800/50 hover:bg-slate-800 text-white font-semibold border border-slate-800 transition-all font-mono text-base sm:text-lg">
+            2
+          </button>
+          <button data-val="3" class="key-btn num-key py-2.5 rounded-xl bg-slate-800/50 hover:bg-slate-800 text-white font-semibold border border-slate-800 transition-all font-mono text-base sm:text-lg">
+            3
+          </button>
+          <button data-val="+" class="key-btn py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-400 font-bold border border-amber-500/30 transition-all text-lg font-mono">
+            +
+          </button>
+
+          <!-- Row 5 -->
+          <button data-fn="rand" class="key-btn sci-key py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-indigo-300 border border-slate-800/80 transition-all font-mono text-xs sm:text-sm">
+            Rand
+          </button>
+          <button data-val="Ans" class="key-btn sci-key py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-indigo-300 border border-slate-800/80 transition-all font-mono text-xs sm:text-sm">
+            Ans
+          </button>
+          <button id="btnSign" class="key-btn py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800/80 transition-all font-mono text-xs sm:text-sm">
+            ±
+          </button>
+          <button data-fn="cbrt" class="key-btn sci-key py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-indigo-300 border border-slate-800/80 transition-all font-mono text-xs sm:text-sm">
+            ³√x
+          </button>
+          <button data-val="0" class="key-btn num-key py-2.5 rounded-xl bg-slate-800/50 hover:bg-slate-800 text-white font-semibold border border-slate-800 transition-all font-mono text-base sm:text-lg">
+            0
+          </button>
+          <button data-val="." class="key-btn num-key py-2.5 rounded-xl bg-slate-800/50 hover:bg-slate-800 text-white font-semibold border border-slate-800 transition-all font-mono text-base sm:text-lg">
+            .
+          </button>
+          <button id="btnEquals" class="key-btn col-span-2 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold shadow-lg shadow-indigo-600/30 transition-all text-xl font-mono">
+            =
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- VIEW 2: 2D Function Grapher f(x) -->
+    <div id="grapherView" class="hidden w-full max-w-4xl mx-auto flex flex-col gap-3">
+      <!-- Graph Header & Control Bar -->
+      <div class="bg-slate-950/80 rounded-2xl p-4 border border-slate-800 shadow-xl backdrop-blur-sm flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+        <div class="flex items-center gap-2 flex-1">
+          <span class="text-sm font-mono text-indigo-400 font-bold">f(x) =</span>
+          <input id="graphFuncInput" type="text" value="sin(x)" placeholder="เช่น sin(x), x^2 - 4, cos(2*x)" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white font-mono focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500">
+          <button id="plotBtn" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-md shadow-indigo-600/20">
+            พล็อตกราฟ
+          </button>
+        </div>
+        
+        <!-- Preset Functions -->
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 text-xs">
+          <span class="text-slate-500 text-[11px] font-medium hidden md:inline">ตัวอย่าง:</span>
+          <button class="preset-btn px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 font-mono" data-expr="sin(x)">sin(x)</button>
+          <button class="preset-btn px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 font-mono" data-expr="cos(x)">cos(x)</button>
+          <button class="preset-btn px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 font-mono" data-expr="x^2 - 4">x²-4</button>
+          <button class="preset-btn px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 font-mono" data-expr="1/x">1/x</button>
+          <button class="preset-btn px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 font-mono" data-expr="e^x">eˣ</button>
+        </div>
+      </div>
+
+      <!-- Graph Canvas Container -->
+      <div class="bg-slate-950/80 rounded-2xl p-3 sm:p-4 border border-slate-800 shadow-xl relative overflow-hidden flex flex-col items-center">
+        <!-- Floating Canvas Controls -->
+        <div class="w-full flex items-center justify-between text-xs text-slate-400 mb-2 px-1">
+          <div class="flex items-center gap-2">
+            <span id="graphCoords" class="font-mono text-indigo-400 text-xs">พิกัด: (x: 0.00, y: 0.00)</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="zoomInBtn" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors" title="ขยาย">+</button>
+            <button id="zoomOutBtn" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors" title="ย่อ">−</button>
+            <button id="resetViewBtn" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition-colors" title="รีเซ็ตมุมมอง">รีเซ็ต</button>
+          </div>
+        </div>
+
+        <div class="w-full relative h-[380px] sm:h-[420px] rounded-xl overflow-hidden bg-slate-900 border border-slate-800 cursor-crosshair">
+          <canvas id="graphCanvas" class="w-full h-full block"></canvas>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- History Drawer Modal -->
+  <div id="historyModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden flex justify-end transition-opacity duration-200">
+    <div class="w-full max-w-md bg-slate-900 h-full border-l border-slate-800 p-5 flex flex-col justify-between shadow-2xl">
+      <div>
+        <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+          <h2 class="text-base font-bold text-white flex items-center gap-2">
+            <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            ประวัติการคำนวณ
+          </h2>
+          <button id="closeHistoryBtn" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+            ✕
+          </button>
+        </div>
+
+        <!-- History List -->
+        <div id="historyList" class="mt-4 space-y-2.5 overflow-y-auto max-h-[70vh] pr-1">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-800 flex items-center justify-between gap-2">
+        <button id="clearHistoryBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-400 hover:bg-rose-500/10 border border-rose-500/20 transition-all">
+          ล้างประวัติทั้งหมด
+        </button>
+        <span class="text-[11px] text-slate-500">บันทึกอัตโนมัติ</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Keyboard Shortcuts Modal -->
+  <div id="shortcutsModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-slate-900 rounded-2xl border border-slate-800 p-5 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <h2 class="text-base font-bold text-white flex items-center gap-2">
+          <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
+          คีย์ลัดแป้นพิมพ์ (Keyboard Shortcuts)
+        </h2>
+        <button id="closeShortcutsBtn" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          ✕
+        </button>
+      </div>
+
+      <div class="mt-4 space-y-2 text-xs">
+        <div class="flex items-center justify-between py-1.5 border-b border-slate-800/60">
+          <span class="text-slate-300">ตัวเลขและจุดทศนิยม</span>
+          <kbd class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-indigo-300">0 - 9, .</kbd>
+        </div>
+        <div class="flex items-center justify-between py-1.5 border-b border-slate-800/60">
+          <span class="text-slate-300">เครื่องหมายบวก ลบ คูณ หาร</span>
+          <kbd class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-indigo-300">+ , - , * , /</kbd>
+        </div>
+        <div class="flex items-center justify-between py-1.5 border-b border-slate-800/60">
+          <span class="text-slate-300">คำนวณผลลัพธ์</span>
+          <kbd class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-indigo-300">Enter หรือ =</kbd>
+        </div>
+        <div class="flex items-center justify-between py-1.5 border-b border-slate-800/60">
+          <span class="text-slate-300">ลบตัวอักษรล่าสุด</span>
+          <kbd class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-indigo-300">Backspace</kbd>
+        </div>
+        <div class="flex items-center justify-between py-1.5 border-b border-slate-800/60">
+          <span class="text-slate-300">ล้างหน้าจอทั้งหมด (AC)</span>
+          <kbd class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-indigo-300">Escape หรือ c</kbd>
+        </div>
+        <div class="flex items-center justify-between py-1.5 border-b border-slate-800/60">
+          <span class="text-slate-300">ยกกำลัง / เปอร์เซ็นต์</span>
+          <kbd class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-indigo-300">^ , %</kbd>
+        </div>
+        <div class="flex items-center justify-between py-1.5 border-b border-slate-800/60">
+          <span class="text-slate-300">วงเล็บเปิดและปิด</span>
+          <kbd class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-indigo-300">( , )</kbd>
+        </div>
+        <div class="flex items-center justify-between py-1.5">
+          <span class="text-slate-300">ค่าคงที่ π และ e</span>
+          <kbd class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-indigo-300">p, e</kbd>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 bg-slate-800 text-white border border-slate-700 px-4 py-2.5 rounded-xl shadow-xl transform translate-y-12 opacity-0 transition-all duration-300 text-xs sm:text-sm font-medium flex items-center gap-2 pointer-events-none">
+    <span id="toastIcon">📋</span>
+    <span id="toastMsg">คัดลอกผลลัพธ์แล้ว</span>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800/60 py-2.5 px-4 text-center text-slate-500 text-xs">
+    OmniSci Scientific Calculator &bull; ออกแบบเพื่อการคำนวณทางวิทยาศาสตร์และวิศวกรรมศาสตร์
+  </footer>
+
+  <!-- Application Logic -->
+  <script>
+    (function () {
+      'use strict';
+
+      // --- STATE & DATA ---
+      let isDeg = true;
+      let is2nd = false;
+      let soundEnabled = false;
+      let memoryValue = 0;
+      let currentExpression = '';
+      let lastResult = null;
+      let lastEvaluatedExpr = '';
+      let historyItems = [];
+      let isEvaluated = false;
+
+      // Audio Synthesis Context
+      let audioCtx = null;
+
+      function playBeep(freq = 600, duration = 0.03) {
+        if (!soundEnabled) return;
+        try {
+          if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        } catch (e) {
+          // ignore audio failure
+        }
+      }
+
+      // --- TOAST HELPER ---
+      const toastEl = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMsg');
+      const toastIcon = document.getElementById('toastIcon');
+      let toastTimer = null;
+
+      function showToast(message, icon = '✓') {
+        if (toastTimer) clearTimeout(toastTimer);
+        toastMsg.textContent = message;
+        toastIcon.textContent = icon;
+        toastEl.classList.remove('translate-y-12', 'opacity-0');
+        toastEl.classList.add('translate-y-0', 'opacity-100');
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('translate-y-0', 'opacity-100');
+          toastEl.classList.add('translate-y-12', 'opacity-0');
+        }, 2200);
+      }
+
+      // --- MATHEMATICAL PARSER & EVALUATOR ---
+      class MathEvaluator {
+        constructor() {
+          this.ans = 0;
+        }
+
+        factorial(n) {
+          if (n < 0 || !Number.isInteger(n)) throw new Error("Factorial ต้องเป็นจำนวนเต็มบวก");
+          if (n > 170) return Infinity;
+          let res = 1;
+          for (let i = 2; i <= n; i++) res *= i;
+          return res;
+        }
+
+        tokenize(expr) {
+          expr = expr.replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-");
+          const tokens = [];
+          let i = 0;
+          while (i < expr.length) {
+            const c = expr[i];
+            if (/\s/.test(c)) { i++; continue; }
+
+            // Numbers: digits, decimal
+            if (/\d/.test(c) || (c === "." && i + 1 < expr.length && /\d/.test(expr[i + 1]))) {
+              let numStr = "";
+              while (i < expr.length && (/[\d.]/.test(expr[i]) || (expr[i] === "e" && i + 1 < expr.length && /[\d+-]/.test(expr[i+1]) && /\d/.test(numStr)))) {
+                if (expr[i] === "e") {
+                  numStr += expr[i++];
+                  if (i < expr.length && (expr[i] === "+" || expr[i] === "-")) numStr += expr[i++];
+                } else {
+                  numStr += expr[i++];
+                }
+              }
+              tokens.push({ type: "NUM", value: parseFloat(numStr) });
+              continue;
+            }
+
+            // Identifiers: functions & constants
+            if (/[a-zA-Zπφ]/.test(c)) {
+              let id = "";
+              while (i < expr.length && /[a-zA-Z0-9πφ_]/.test(expr[i])) {
+                id += expr[i++];
+              }
+              const lowId = id.toLowerCase();
+              if (lowId === "pi" || lowId === "π") tokens.push({ type: "CONST", value: Math.PI });
+              else if (lowId === "e") tokens.push({ type: "CONST", value: Math.E });
+              else if (lowId === "phi" || lowId === "φ") tokens.push({ type: "CONST", value: 1.618033988749895 });
+              else if (lowId === "ans") tokens.push({ type: "CONST", value: this.ans });
+              else tokens.push({ type: "FUNC", value: lowId });
+              continue;
+            }
+
+            if ("+-*/^%!,()".includes(c)) {
+              tokens.push({ type: "OP", value: c });
+              i++;
+              continue;
+            }
+
+            throw new Error(`อักขระที่ไม่รู้จัก: ${c}`);
+          }
+
+          // Insert implicit multiplications
+          const res = [];
+          for (let j = 0; j < tokens.length; j++) {
+            const curr = tokens[j];
+            const prev = res[res.length - 1];
+            if (prev) {
+              const prevCanMultiply = prev.type === "NUM" || prev.type === "CONST" || (prev.type === "OP" && (prev.value === ")" || prev.value === "!"));
+              const currCanBeMultiplied = curr.type === "NUM" || curr.type === "CONST" || curr.type === "FUNC" || (curr.type === "OP" && curr.value === "(");
+              if (prevCanMultiply && currCanBeMultiplied) {
+                res.push({ type: "OP", value: "*" });
+              }
+            }
+            res.push(curr);
+          }
+          return res;
+        }
+
+        evaluate(expr, customVars = {}) {
+          if (!expr || expr.trim() === "") return 0;
+          const tokens = this.tokenize(expr);
+          let pos = 0;
+
+          const peek = () => tokens[pos];
+          const consume = (expectedVal) => {
+            const t = tokens[pos];
+            if (expectedVal && (!t || t.value !== expectedVal)) {
+              throw new Error(`คาดหวัง ${expectedVal}`);
+            }
+            pos++;
+            return t;
+          };
+
+          const parseExpr = () => {
+            let left = parseTerm();
+            while (peek() && peek().type === "OP" && (peek().value === "+" || peek().value === "-")) {
+              const op = consume().value;
+              const right = parseTerm();
+              left = op === "+" ? left + right : left - right;
+            }
+            return left;
+          };
+
+          const parseTerm = () => {
+            let left = parsePower();
+            while (peek() && peek().type === "OP" && (peek().value === "*" || peek().value === "/" || peek().value === "%")) {
+              const op = consume().value;
+              const right = parsePower();
+              if (op === "*") left *= right;
+              else if (op === "/") {
+                if (right === 0) throw new Error("ไม่สามารถหารด้วยศูนย์ได้ (Divide by 0)");
+                left /= right;
+              } else if (op === "%") {
+                left = left % right;
+              }
+            }
+            return left;
+          };
+
+          const parsePower = () => {
+            let left = parseUnary();
+            if (peek() && peek().type === "OP" && peek().value === "^") {
+              consume("^");
+              const right = parsePower();
+              left = Math.pow(left, right);
+            }
+            return left;
+          };
+
+          const parseUnary = () => {
+            if (peek() && peek().type === "OP" && (peek().value === "-" || peek().value === "+")) {
+              const op = consume().value;
+              const val = parseUnary();
+              return op === "-" ? -val : val;
+            }
+            let val = parseBase();
+            while (peek() && peek().type === "OP" && (peek().value === "!" || peek().value === "%")) {
+              const op = consume().value;
+              if (op === "!") val = this.factorial(val);
+              else if (op === "%") val = val / 100;
+            }
+            return val;
+          };
+
+          const cleanTrig = (val) => {
+            if (Math.abs(val) < 1e-15) return 0;
+            if (Math.abs(val - 1) < 1e-15) return 1;
+            if (Math.abs(val + 1) < 1e-15) return -1;
+            return val;
+          };
+
+          const parseBase = () => {
+            const t = peek();
+            if (!t) throw new Error("สูตรไม่สมบูรณ์");
+
+            if (t.type === "NUM") {
+              consume();
+              return t.value;
+            }
+
+            if (t.type === "CONST") {
+              consume();
+              return t.value;
+            }
+
+            if (t.type === "FUNC" && t.value in customVars) {
+              const varName = consume().value;
+              return customVars[varName];
+            }
+
+            if (t.type === "OP" && t.value === "(") {
+              consume("(");
+              const val = parseExpr();
+              consume(")");
+              return val;
+            }
+
+            if (t.type === "FUNC") {
+              const fn = consume().value;
+              consume("(");
+              const arg = parseExpr();
+              consume(")");
+
+              const toRad = (x) => isDeg ? (x * Math.PI / 180) : x;
+              const toDeg = (x) => isDeg ? (x * 180 / Math.PI) : x;
+
+              switch (fn) {
+                case "sin": return cleanTrig(Math.sin(toRad(arg)));
+                case "cos": return cleanTrig(Math.cos(toRad(arg)));
+                case "tan": {
+                  const rad = toRad(arg);
+                  if (Math.abs(Math.cos(rad)) < 1e-15) throw new Error("ไม่สามารถหาค่าได้ (tan 90°)");
+                  return cleanTrig(Math.tan(rad));
+                }
+                case "asin":
+                case "arcsin": {
+                  if (arg < -1 || arg > 1) throw new Error("ค่าต้องอยู่ในช่วง [-1, 1] สำหรับ asin");
+                  return toDeg(Math.asin(arg));
+                }
+                case "acos":
+                case "arccos": {
+                  if (arg < -1 || arg > 1) throw new Error("ค่าต้องอยู่ในช่วง [-1, 1] สำหรับ acos");
+                  return toDeg(Math.acos(arg));
+                }
+                case "atan":
+                case "arctan": return toDeg(Math.atan(arg));
+                case "sinh": return Math.sinh(arg);
+                case "cosh": return Math.cosh(arg);
+                case "tanh": return Math.tanh(arg);
+                case "asinh": return Math.asinh(arg);
+                case "acosh": {
+                  if (arg < 1) throw new Error("ค่าต้อง ≥ 1 สำหรับ acosh");
+                  return Math.acosh(arg);
+                }
+                case "atanh": {
+                  if (arg <= -1 || arg >= 1) throw new Error("ค่าต้องอยู่ในช่วง (-1, 1) สำหรับ atanh");
+                  return Math.atanh(arg);
+                }
+                case "sqrt": {
+                  if (arg < 0) throw new Error("ไม่สามารถถอดสแควรูทจำนวนลบได้");
+                  return Math.sqrt(arg);
+                }
+                case "cbrt": return Math.cbrt(arg);
+                case "ln": {
+                  if (arg <= 0) throw new Error("ค่าต้อง > 0 สำหรับ ln(x)");
+                  return Math.log(arg);
+                }
+                case "log":
+                case "log10": {
+                  if (arg <= 0) throw new Error("ค่าต้อง > 0 สำหรับ log(x)");
+                  return Math.log10(arg);
+                }
+                case "log2": {
+                  if (arg <= 0) throw new Error("ค่าต้อง > 0 สำหรับ log2(x)");
+                  return Math.log2(arg);
+                }
+                case "exp": return Math.exp(arg);
+                case "abs": return Math.abs(arg);
+                case "floor": return Math.floor(arg);
+                case "ceil": return Math.ceil(arg);
+                case "round": return Math.round(arg);
+                default:
+                  throw new Error(`ไม่พบฟังก์ชัน: ${fn}`);
+              }
+            }
+
+            throw new Error(`โทเค็นที่ไม่คาดคิด: ${t.value}`);
+          };
+
+          const result = parseExpr();
+          if (pos < tokens.length) throw new Error(`มีสัญลักษณ์เกิน: ${tokens[pos].value}`);
+          return result;
+        }
+      }
+
+      const evaluator = new MathEvaluator();
+
+      function formatDisplayNumber(num) {
+        if (isNaN(num)) return "Error";
+        if (!isFinite(num)) return num > 0 ? "Infinity" : "-Infinity";
+        if (Math.abs(num) < 1e-12 && num !== 0) return "0";
+
+        const precision = 12;
+        const rounded = parseFloat(num.toPrecision(precision));
+
+        if (Math.abs(rounded) >= 1e14 || (Math.abs(rounded) < 1e-6 && rounded !== 0)) {
+          return rounded.toExponential(6).replace(/\+?0+([0-9]+)$/, "$1");
+        }
+        return rounded.toString();
+      }
+
+      // --- DOM REFERENCES ---
+      const exprDisplay = document.getElementById('exprDisplay');
+      const mainDisplay = document.getElementById('mainDisplay');
+      const livePreview = document.getElementById('livePreview');
+      const errorMessage = document.getElementById('errorMessage');
+      const errorText = document.getElementById('errorText');
+      const dismissErrorBtn = document.getElementById('dismissErrorBtn');
+      const degBtn = document.getElementById('degBtn');
+      const radBtn = document.getElementById('radBtn');
+      const badge2nd = document.getElementById('badge2nd');
+      const badgeMemory = document.getElementById('badgeMemory');
+      const btn2nd = document.getElementById('btn2nd');
+
+      // --- DISPLAY UPDATE ---
+      function updateDisplay() {
+        if (currentExpression === '') {
+          mainDisplay.textContent = '0';
+          livePreview.textContent = '';
+        } else {
+          mainDisplay.textContent = currentExpression;
+          // Try live evaluation preview if expression has operators
+          if (/[+\-*\/^%!]/.test(currentExpression) || /\(.*\)/.test(currentExpression)) {
+            try {
+              const res = evaluator.evaluate(currentExpression);
+              livePreview.textContent = '= ' + formatDisplayNumber(res);
+            } catch (e) {
+              livePreview.textContent = '';
+            }
+          } else {
+            livePreview.textContent = '';
+          }
+        }
+        mainDisplay.scrollLeft = mainDisplay.scrollWidth;
+        exprDisplay.scrollLeft = exprDisplay.scrollWidth;
+      }
+
+      function clearError() {
+        errorMessage.classList.add('hidden');
+      }
+
+      function showError(msg) {
+        errorText.textContent = msg;
+        errorMessage.classList.remove('hidden');
+      }
+
+      dismissErrorBtn.addEventListener('click', clearError);
+
+      // --- INPUT HANDLING ---
+      function appendInput(val) {
+        clearError();
+        playBeep(700, 0.025);
+        if (isEvaluated) {
+          if ('+-×÷%^'.includes(val)) {
+            currentExpression = (lastResult !== null ? formatDisplayNumber(lastResult) : '0') + val;
+          } else {
+            currentExpression = val;
+          }
+          isEvaluated = false;
+        } else {
+          currentExpression += val;
+        }
+        updateDisplay();
+      }
+
+      function appendFunction(fnName) {
+        clearError();
+        playBeep(750, 0.03);
+        if (isEvaluated) {
+          currentExpression = fnName + '(' + (lastResult !== null ? formatDisplayNumber(lastResult) : '') + ')';
+          isEvaluated = false;
+        } else {
+          currentExpression += fnName + '(';
+        }
+        updateDisplay();
+      }
+
+      function handleAC() {
+        playBeep(450, 0.04);
+        clearError();
+        currentExpression = '';
+        lastEvaluatedExpr = '';
+        exprDisplay.textContent = '';
+        isEvaluated = false;
+        updateDisplay();
+      }
+
+      function handleBackspace() {
+        playBeep(550, 0.02);
+        clearError();
+        if (isEvaluated) {
+          handleAC();
+          return;
+        }
+        if (currentExpression.length > 0) {
+          // Check if ending with a function like "sin(" or "log("
+          const fnMatch = currentExpression.match(/([a-zA-Z0-9]+)\($/);
+          if (fnMatch) {
+            currentExpression = currentExpression.slice(0, -fnMatch[0].length);
+          } else {
+            currentExpression = currentExpression.slice(0, -1);
+          }
+        }
+        updateDisplay();
+      }
+
+      function handleSignToggle() {
+        playBeep(650, 0.02);
+        clearError();
+        if (currentExpression === '' && lastResult !== null) {
+          lastResult = -lastResult;
+          currentExpression = formatDisplayNumber(lastResult);
+          updateDisplay();
+          return;
+        }
+        if (currentExpression.startsWith('-(') && currentExpression.endsWith(')')) {
+          currentExpression = currentExpression.slice(2, -1);
+        } else if (currentExpression.startsWith('-')) {
+          currentExpression = currentExpression.slice(1);
+        } else if (currentExpression !== '') {
+          currentExpression = '-(' + currentExpression + ')';
+        }
+        updateDisplay();
+      }
+
+      function calculate() {
+        playBeep(900, 0.05);
+        clearError();
+        if (currentExpression.trim() === '') return;
+
+        // Auto close open parentheses
+        let openCount = 0;
+        for (let char of currentExpression) {
+          if (char === '(') openCount++;
+          if (char === ')') openCount--;
+        }
+        while (openCount > 0) {
+          currentExpression += ')';
+          openCount--;
+        }
+
+        try {
+          const rawResult = evaluator.evaluate(currentExpression);
+          const formatted = formatDisplayNumber(rawResult);
+          evaluator.ans = rawResult;
+          lastResult = rawResult;
+          lastEvaluatedExpr = currentExpression;
+
+          exprDisplay.textContent = currentExpression + ' =';
+          mainDisplay.textContent = formatted;
+          livePreview.textContent = '';
+
+          // Add to History
+          addToHistory(currentExpression, formatted);
+
+          isEvaluated = true;
+          currentExpression = formatted;
+        } catch (err) {
+          showError(err.message || 'ข้อผิดพลาดในการคำนวณ');
+        }
+      }
+
+      // --- HISTORY MANAGEMENT ---
+      function loadHistory() {
+        try {
+          const stored = localStorage.getItem('omnisci_calc_history');
+          if (stored) {
+            historyItems = JSON.parse(stored);
+            updateHistoryUI();
+          }
+        } catch (e) {
+          historyItems = [];
+        }
+      }
+
+      function saveHistory() {
+        try {
+          localStorage.setItem('omnisci_calc_history', JSON.stringify(historyItems.slice(0, 50)));
+        } catch (e) {}
+      }
+
+      function addToHistory(expr, res) {
+        historyItems.unshift({
+          expr,
+          res,
+          timestamp: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })
+        });
+        if (historyItems.length > 50) historyItems.pop();
+        saveHistory();
+        updateHistoryUI();
+      }
+
+      const historyList = document.getElementById('historyList');
+      const historyBadge = document.getElementById('historyBadge');
+
+      function updateHistoryUI() {
+        if (!historyList) return;
+        historyList.innerHTML = '';
+        if (historyItems.length === 0) {
+          historyList.innerHTML = `
+            <div class="text-center py-8 text-slate-500 text-xs">
+              ยังไม่มีประวัติการคำนวณ
+            </div>
+          `;
+          historyBadge.classList.add('hidden');
+          return;
+        }
+
+        historyBadge.classList.remove('hidden');
+
+        historyItems.forEach((item, idx) => {
+          const el = document.createElement('div');
+          el.className = 'p-3 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700/50 transition-all cursor-pointer group';
+          el.innerHTML = `
+            <div class="flex items-center justify-between text-[11px] text-slate-400 font-mono mb-1">
+              <span class="truncate max-w-[220px]">${item.expr}</span>
+              <span class="text-[10px] text-slate-500">${item.timestamp}</span>
+            </div>
+            <div class="text-right text-base font-bold text-white font-mono group-hover:text-indigo-400 transition-colors">
+              = ${item.res}
+            </div>
+          `;
+          el.addEventListener('click', () => {
+            currentExpression = item.res;
+            isEvaluated = true;
+            updateDisplay();
+            document.getElementById('historyModal').classList.add('hidden');
+            showToast('ดึงผลลัพธ์มาใช้งานแล้ว');
+          });
+          historyList.appendChild(el);
+        });
+      }
+
+      document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+        historyItems = [];
+        saveHistory();
+        updateHistoryUI();
+        showToast('ล้างประวัติแล้ว');
+      });
+
+      // --- 2ND / SHIFT MODE ---
+      function toggle2ndMode() {
+        is2nd = !is2nd;
+        playBeep(is2nd ? 850 : 600, 0.03);
+        if (is2nd) {
+          badge2nd.classList.remove('hidden');
+          btn2nd.classList.add('bg-amber-500/20', 'text-amber-400', 'border-amber-500/40');
+        } else {
+          badge2nd.classList.add('hidden');
+          btn2nd.classList.remove('bg-amber-500/20', 'text-amber-400', 'border-amber-500/40');
+        }
+
+        // Update button labels & actions
+        document.querySelectorAll('.sci-key').forEach(btn => {
+          const fn = btn.getAttribute('data-fn');
+          if (fn === 'sin') {
+            btn.textContent = is2nd ? 'sin⁻¹' : 'sin';
+            btn.setAttribute('data-fn', is2nd ? 'asin' : 'sin');
+          } else if (fn === 'asin') {
+            btn.textContent = is2nd ? 'sin⁻¹' : 'sin';
+            btn.setAttribute('data-fn', is2nd ? 'asin' : 'sin');
+          } else if (fn === 'cos') {
+            btn.textContent = is2nd ? 'cos⁻¹' : 'cos';
+            btn.setAttribute('data-fn', is2nd ? 'acos' : 'cos');
+          } else if (fn === 'acos') {
+            btn.textContent = is2nd ? 'cos⁻¹' : 'cos';
+            btn.setAttribute('data-fn', is2nd ? 'acos' : 'cos');
+          } else if (fn === 'tan') {
+            btn.textContent = is2nd ? 'tan⁻¹' : 'tan';
+            btn.setAttribute('data-fn', is2nd ? 'atan' : 'tan');
+          } else if (fn === 'atan') {
+            btn.textContent = is2nd ? 'tan⁻¹' : 'tan';
+            btn.setAttribute('data-fn', is2nd ? 'atan' : 'tan');
+          } else if (fn === 'ln') {
+            btn.textContent = is2nd ? 'eˣ' : 'ln';
+            btn.setAttribute('data-fn', is2nd ? 'exp' : 'ln');
+          } else if (fn === 'exp') {
+            btn.textContent = is2nd ? 'eˣ' : 'ln';
+            btn.setAttribute('data-fn', is2nd ? 'exp' : 'ln');
+          } else if (fn === 'log') {
+            btn.textContent = is2nd ? '10ˣ' : 'log';
+            btn.setAttribute('data-fn', is2nd ? 'pow10' : 'log');
+          } else if (fn === 'pow10') {
+            btn.textContent = is2nd ? '10ˣ' : 'log';
+            btn.setAttribute('data-fn', is2nd ? 'pow10' : 'log');
+          } else if (fn === 'sqrt') {
+            btn.textContent = is2nd ? 'x²' : '√x';
+            btn.setAttribute('data-fn', is2nd ? 'sqr' : 'sqrt');
+          } else if (fn === 'sqr') {
+            btn.textContent = is2nd ? 'x³' : 'x²';
+            btn.setAttribute('data-fn', is2nd ? 'cube' : 'sqr');
+          }
+        });
+      }
+
+      btn2nd.addEventListener('click', toggle2ndMode);
+
+      // --- DEG / RAD TOGGLE ---
+      degBtn.addEventListener('click', () => {
+        isDeg = true;
+        degBtn.classList.add('bg-indigo-600', 'text-white');
+        degBtn.classList.remove('text-slate-400');
+        radBtn.classList.remove('bg-indigo-600', 'text-white');
+        radBtn.classList.add('text-slate-400');
+        showToast('เปลี่ยนเป็นโหมดองศา (DEG)');
+        updateDisplay();
+      });
+
+      radBtn.addEventListener('click', () => {
+        isDeg = false;
+        radBtn.classList.add('bg-indigo-600', 'text-white');
+        radBtn.classList.remove('text-slate-400');
+        degBtn.classList.remove('bg-indigo-600', 'text-white');
+        degBtn.classList.add('text-slate-400');
+        showToast('เปลี่ยนเป็นโหมดเรเดียน (RAD)');
+        updateDisplay();
+      });
+
+      // --- MEMORY OPERATIONS ---
+      function updateMemoryBadge() {
+        if (memoryValue !== 0) {
+          badgeMemory.classList.remove('hidden');
+          badgeMemory.title = `Memory: ${formatDisplayNumber(memoryValue)}`;
+        } else {
+          badgeMemory.classList.add('hidden');
+        }
+      }
+
+      document.getElementById('btnMC').addEventListener('click', () => {
+        memoryValue = 0;
+        updateMemoryBadge();
+        showToast('ล้างค่า Memory (MC) แล้ว');
+      });
+
+      document.getElementById('btnMR').addEventListener('click', () => {
+        appendInput(formatDisplayNumber(memoryValue));
+        showToast(`ดึงค่า Memory: ${formatDisplayNumber(memoryValue)}`);
+      });
+
+      document.getElementById('btnMPlus').addEventListener('click', () => {
+        try {
+          const val = currentExpression !== '' ? evaluator.evaluate(currentExpression) : (lastResult || 0);
+          memoryValue += val;
+          updateMemoryBadge();
+          showToast(`บวกเข้า Memory (M+): ${formatDisplayNumber(memoryValue)}`);
+        } catch (e) {
+          showError('สูตรไม่ถูกต้องสำหรับการคำนวณ Memory');
+        }
+      });
+
+      document.getElementById('btnMMinus').addEventListener('click', () => {
+        try {
+          const val = currentExpression !== '' ? evaluator.evaluate(currentExpression) : (lastResult || 0);
+          memoryValue -= val;
+          updateMemoryBadge();
+          showToast(`ลบออกจาก Memory (M-): ${formatDisplayNumber(memoryValue)}`);
+        } catch (e) {
+          showError('สูตรไม่ถูกต้องสำหรับการคำนวณ Memory');
+        }
+      });
+
+      document.getElementById('btnMS').addEventListener('click', () => {
+        try {
+          const val = currentExpression !== '' ? evaluator.evaluate(currentExpression) : (lastResult || 0);
+          memoryValue = val;
+          updateMemoryBadge();
+          showToast(`บันทึกค่า Memory (MS): ${formatDisplayNumber(memoryValue)}`);
+        } catch (e) {
+          showError('สูตรไม่ถูกต้องสำหรับการบันทึก Memory');
+        }
+      });
+
+      badgeMemory.addEventListener('click', () => {
+        showToast(`ค่าใน Memory ขณะนี้: ${formatDisplayNumber(memoryValue)}`);
+      });
+
+      // --- BUTTON EVENT LISTENERS ---
+      document.querySelectorAll('.key-btn').forEach(btn => {
+        const val = btn.getAttribute('data-val');
+        const fn = btn.getAttribute('data-fn');
+
+        if (val) {
+          btn.addEventListener('click', () => appendInput(val));
+        } else if (fn) {
+          btn.addEventListener('click', () => {
+            const currentFn = btn.getAttribute('data-fn');
+            if (currentFn === 'sqr') {
+              appendInput('^2');
+            } else if (currentFn === 'cube') {
+              appendInput('^3');
+            } else if (currentFn === 'pow') {
+              appendInput('^');
+            } else if (currentFn === 'pow10') {
+              appendInput('10^(');
+            } else if (currentFn === 'fact') {
+              appendInput('!');
+            } else if (currentFn === 'inv') {
+              if (currentExpression !== '') {
+                currentExpression = '1/(' + currentExpression + ')';
+                updateDisplay();
+              } else {
+                appendInput('1/');
+              }
+            } else if (currentFn === 'rand') {
+              const r = parseFloat(Math.random().toFixed(4));
+              appendInput(r.toString());
+            } else {
+              appendFunction(currentFn);
+            }
+          });
+        }
+      });
+
+      document.getElementById('btnAC').addEventListener('click', handleAC);
+      document.getElementById('btnBackspace').addEventListener('click', handleBackspace);
+      document.getElementById('btnSign').addEventListener('click', handleSignToggle);
+      document.getElementById('btnEquals').addEventListener('click', calculate);
+
+      // Copy to Clipboard
+      document.getElementById('copyBtn').addEventListener('click', () => {
+        const textToCopy = mainDisplay.textContent.trim();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(textToCopy).then(() => {
+            showToast('คัดลอกผลลัพธ์แล้ว: ' + textToCopy);
+          }).catch(() => {
+            fallbackCopy(textToCopy);
+          });
+        } else {
+          fallbackCopy(textToCopy);
+        }
+      });
+
+      function fallbackCopy(text) {
+        try {
+          const textArea = document.createElement("textarea");
+          textArea.value = text;
+          textArea.style.position = "fixed";
+          textArea.style.left = "-999999px";
+          document.body.appendChild(textArea);
+          textArea.focus();
+          textArea.select();
+          document.execCommand('copy');
+          document.body.removeChild(textArea);
+          showToast('คัดลอกผลลัพธ์แล้ว: ' + text);
+        } catch (err) {
+          showToast('ไม่สามารถคัดลอกได้');
+        }
+      }
+
+      // --- KEYBOARD SUPPORT ---
+      window.addEventListener('keydown', (e) => {
+        // Ignore if user is typing in graph input
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+        const key = e.key;
+        if (/[0-9.]/.test(key)) {
+          appendInput(key);
+        } else if (key === '+') {
+          appendInput('+');
+        } else if (key === '-') {
+          appendInput('-');
+        } else if (key === '*') {
+          appendInput('×');
+        } else if (key === '/') {
+          e.preventDefault();
+          appendInput('÷');
+        } else if (key === '%') {
+          appendInput('%');
+        } else if (key === '^') {
+          appendInput('^');
+        } else if (key === '(' || key === ')') {
+          appendInput(key);
+        } else if (key === 'Enter' || key === '=') {
+          e.preventDefault();
+          calculate();
+        } else if (key === 'Backspace') {
+          handleBackspace();
+        } else if (key === 'Escape' || key.toLowerCase() === 'c') {
+          handleAC();
+        } else if (key.toLowerCase() === 'p') {
+          appendInput('π');
+        } else if (key.toLowerCase() === 'e') {
+          appendInput('e');
+        }
+      });
+
+      // --- SOUND TOGGLE ---
+      const soundToggleBtn = document.getElementById('soundToggleBtn');
+      const soundIconOn = document.getElementById('soundIconOn');
+      const soundIconOff = document.getElementById('soundIconOff');
+
+      soundToggleBtn.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        if (soundEnabled) {
+          soundIconOn.classList.remove('hidden');
+          soundIconOff.classList.add('hidden');
+          showToast('เปิดเสียงแล้ว');
+          playBeep(800, 0.05);
+        } else {
+          soundIconOn.classList.add('hidden');
+          soundIconOff.classList.remove('hidden');
+          showToast('ปิดเสียงแล้ว');
+        }
+      });
+
+      // --- THEME TOGGLE ---
+      const themeToggleBtn = document.getElementById('themeToggleBtn');
+      const themeIconSun = document.getElementById('themeIconSun');
+      const themeIconMoon = document.getElementById('themeIconMoon');
+      let isDark = true;
+
+      themeToggleBtn.addEventListener('click', () => {
+        isDark = !isDark;
+        if (isDark) {
+          document.documentElement.classList.add('dark');
+          themeIconSun.classList.add('hidden');
+          themeIconMoon.classList.remove('hidden');
+          showToast('เปลี่ยนเป็นธีมกลางคืน (Dark Mode)');
+        } else {
+          document.documentElement.classList.remove('dark');
+          themeIconSun.classList.remove('hidden');
+          themeIconMoon.classList.add('hidden');
+          showToast('เปลี่ยนเป็นธีมสว่าง (Light Mode)');
+        }
+        if (!grapherView.classList.contains('hidden')) {
+          drawGraph();
+        }
+      });
+
+      // --- MODALS TOGGLING ---
+      const historyToggleBtn = document.getElementById('historyToggleBtn');
+      const historyModal = document.getElementById('historyModal');
+      const closeHistoryBtn = document.getElementById('closeHistoryBtn');
+
+      historyToggleBtn.addEventListener('click', () => {
+        historyModal.classList.remove('hidden');
+      });
+      closeHistoryBtn.addEventListener('click', () => {
+        historyModal.classList.add('hidden');
+      });
+      historyModal.addEventListener('click', (e) => {
+        if (e.target === historyModal) historyModal.classList.add('hidden');
+      });
+
+      const keyboardHelpBtn = document.getElementById('keyboardHelpBtn');
+      const shortcutsModal = document.getElementById('shortcutsModal');
+      const closeShortcutsBtn = document.getElementById('closeShortcutsBtn');
+
+      keyboardHelpBtn.addEventListener('click', () => {
+        shortcutsModal.classList.remove('hidden');
+      });
+      closeShortcutsBtn.addEventListener('click', () => {
+        shortcutsModal.classList.add('hidden');
+      });
+      shortcutsModal.addEventListener('click', (e) => {
+        if (e.target === shortcutsModal) shortcutsModal.classList.add('hidden');
+      });
+
+      // --- TAB SWITCHING (CALC vs GRAPH) ---
+      const tabCalcBtn = document.getElementById('tabCalcBtn');
+      const tabGraphBtn = document.getElementById('tabGraphBtn');
+      const calculatorView = document.getElementById('calculatorView');
+      const grapherView = document.getElementById('grapherView');
+
+      tabCalcBtn.addEventListener('click', () => {
+        calculatorView.classList.remove('hidden');
+        grapherView.classList.add('hidden');
+        tabCalcBtn.classList.add('bg-indigo-600', 'text-white', 'font-semibold', 'shadow-sm');
+        tabCalcBtn.classList.remove('text-slate-300');
+        tabGraphBtn.classList.remove('bg-indigo-600', 'text-white', 'font-semibold', 'shadow-sm');
+        tabGraphBtn.classList.add('text-slate-300');
+      });
+
+      tabGraphBtn.addEventListener('click', () => {
+        calculatorView.classList.add('hidden');
+        grapherView.classList.remove('hidden');
+        tabGraphBtn.classList.add('bg-indigo-600', 'text-white', 'font-semibold', 'shadow-sm');
+        tabGraphBtn.classList.remove('text-slate-300');
+        tabCalcBtn.classList.remove('bg-indigo-600', 'text-white', 'font-semibold', 'shadow-sm');
+        tabCalcBtn.classList.add('text-slate-300');
+        resizeCanvas();
+        drawGraph();
+      });
+
+      // --- 2D GRAPHING ENGINE ---
+      const graphCanvas = document.getElementById('graphCanvas');
+      const graphCtx = graphCanvas.getContext('2d');
+      const graphFuncInput = document.getElementById('graphFuncInput');
+      const plotBtn = document.getElementById('plotBtn');
+      const graphCoords = document.getElementById('graphCoords');
+      const zoomInBtn = document.getElementById('zoomInBtn');
+      const zoomOutBtn = document.getElementById('zoomOutBtn');
+      const resetViewBtn = document.getElementById('resetViewBtn');
+
+      let viewXMin = -10;
+      let viewXMax = 10;
+      let viewYMin = -6;
+      let viewYMax = 6;
+      let isDragging = false;
+      let dragStartX = 0;
+      let dragStartY = 0;
+
+      function resizeCanvas() {
+        const rect = graphCanvas.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          const dpr = window.devicePixelRatio || 1;
+          graphCanvas.width = rect.width * dpr;
+          graphCanvas.height = rect.height * dpr;
+          graphCtx.scale(dpr, dpr);
+        }
+      }
+
+      function toScreenX(x, width) {
+        return ((x - viewXMin) / (viewXMax - viewXMin)) * width;
+      }
+
+      function toScreenY(y, height) {
+        return height - ((y - viewYMin) / (viewYMax - viewYMin)) * height;
+      }
+
+      function toMathX(px, width) {
+        return viewXMin + (px / width) * (viewXMax - viewXMin);
+      }
+
+      function toMathY(py, height) {
+        return viewYMin + ((height - py) / height) * (viewYMax - viewYMin);
+      }
+
+      function drawGraph() {
+        const rect = graphCanvas.getBoundingClientRect();
+        const width = rect.width;
+        const height = rect.height;
+        if (width === 0 || height === 0) return;
+
+        const isDarkTheme = document.documentElement.classList.contains('dark');
+
+        // Background
+        graphCtx.fillStyle = isDarkTheme ? '#0b0f19' : '#f8fafc';
+        graphCtx.fillRect(0, 0, width, height);
+
+        // Grid lines
+        const xStep = calculateStep(viewXMax - viewXMin);
+        const yStep = calculateStep(viewYMax - viewYMin);
+
+        graphCtx.lineWidth = 1;
+        graphCtx.strokeStyle = isDarkTheme ? '#1e293b' : '#e2e8f0';
+        graphCtx.fillStyle = isDarkTheme ? '#64748b' : '#94a3b8';
+        graphCtx.font = '10px JetBrains Mono';
+
+        // Vertical grid lines
+        const firstX = Math.floor(viewXMin / xStep) * xStep;
+        for (let x = firstX; x <= viewXMax; x += xStep) {
+          const sx = toScreenX(x, width);
+          graphCtx.beginPath();
+          graphCtx.moveTo(sx, 0);
+          graphCtx.lineTo(sx, height);
+          graphCtx.stroke();
+          if (Math.abs(x) > 1e-9) {
+            graphCtx.fillText(parseFloat(x.toFixed(2)), sx + 3, toScreenY(0, height) - 4);
+          }
+        }
+
+        // Horizontal grid lines
+        const firstY = Math.floor(viewYMin / yStep) * yStep;
+        for (let y = firstY; y <= viewYMax; y += yStep) {
+          const sy = toScreenY(y, height);
+          graphCtx.beginPath();
+          graphCtx.moveTo(0, sy);
+          graphCtx.lineTo(width, sy);
+          graphCtx.stroke();
+          if (Math.abs(y) > 1e-9) {
+            graphCtx.fillText(parseFloat(y.toFixed(2)), toScreenX(0, width) + 4, sy - 3);
+          }
+        }
+
+        // Axes (X and Y)
+        const originX = toScreenX(0, width);
+        const originY = toScreenY(0, height);
+
+        graphCtx.lineWidth = 1.5;
+        graphCtx.strokeStyle = isDarkTheme ? '#475569' : '#64748b';
+
+        // X Axis
+        graphCtx.beginPath();
+        graphCtx.moveTo(0, originY);
+        graphCtx.lineTo(width, originY);
+        graphCtx.stroke();
+
+        // Y Axis
+        graphCtx.beginPath();
+        graphCtx.moveTo(originX, 0);
+        graphCtx.lineTo(originX, height);
+        graphCtx.stroke();
+
+        // Plot Function
+        const expr = graphFuncInput.value.trim();
+        if (!expr) return;
+
+        graphCtx.lineWidth = 2.5;
+        graphCtx.strokeStyle = '#6366f1';
+        graphCtx.beginPath();
+
+        let started = false;
+        const totalSteps = width * 1.5;
+        for (let i = 0; i <= totalSteps; i++) {
+          const px = (i / totalSteps) * width;
+          const x = toMathX(px, width);
+
+          try {
+            const y = evaluator.evaluate(expr, { x: x });
+            if (isFinite(y) && !isNaN(y)) {
+              const py = toScreenY(y, height);
+              if (py >= -100 && py <= height + 100) {
+                if (!started) {
+                  graphCtx.moveTo(px, py);
+                  started = true;
+                } else {
+                  graphCtx.lineTo(px, py);
+                }
+              } else {
+                started = false;
+              }
+            } else {
+              started = false;
+            }
+          } catch (e) {
+            started = false;
+          }
+        }
+        graphCtx.stroke();
+      }
+
+      function calculateStep(range) {
+        const rawStep = range / 8;
+        const magnitude = Math.pow(10, Math.floor(Math.log10(rawStep)));
+        const residual = rawStep / magnitude;
+        if (residual > 5) return 5 * magnitude;
+        if (residual > 2) return 2 * magnitude;
+        return magnitude;
+      }
+
+      plotBtn.addEventListener('click', () => {
+        drawGraph();
+        showToast('วาดกราฟเรียบร้อย');
+      });
+
+      graphFuncInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          drawGraph();
+          showToast('วาดกราฟเรียบร้อย');
+        }
+      });
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const expr = btn.getAttribute('data-expr');
+          graphFuncInput.value = expr;
+          drawGraph();
+          showToast(`เปลี่ยนฟังก์ชันเป็น: ${expr}`);
+        });
+      });
+
+      zoomInBtn.addEventListener('click', () => {
+        const xCenter = (viewXMin + viewXMax) / 2;
+        const yCenter = (viewYMin + viewYMax) / 2;
+        const xSpan = (viewXMax - viewXMin) * 0.75;
+        const ySpan = (viewYMax - viewYMin) * 0.75;
+        viewXMin = xCenter - xSpan / 2;
+        viewXMax = xCenter + xSpan / 2;
+        viewYMin = yCenter - ySpan / 2;
+        viewYMax = yCenter + ySpan / 2;
+        drawGraph();
+      });
+
+      zoomOutBtn.addEventListener('click', () => {
+        const xCenter = (viewXMin + viewXMax) / 2;
+        const yCenter = (viewYMin + viewYMax) / 2;
+        const xSpan = (viewXMax - viewXMin) * 1.33;
+        const ySpan = (viewYMax - viewYMin) * 1.33;
+        viewXMin = xCenter - xSpan / 2;
+        viewXMax = xCenter + xSpan / 2;
+        viewYMin = yCenter - ySpan / 2;
+        viewYMax = yCenter + ySpan / 2;
+        drawGraph();
+      });
+
+      resetViewBtn.addEventListener('click', () => {
+        viewXMin = -10;
+        viewXMax = 10;
+        viewYMin = -6;
+        viewYMax = 6;
+        drawGraph();
+        showToast('รีเซ็ตมุมมองกราฟแล้ว');
+      });
+
+      // Canvas Interactive Hover & Drag
+      graphCanvas.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+      });
+
+      window.addEventListener('mouseup', () => {
+        isDragging = false;
+      });
+
+      graphCanvas.addEventListener('mousemove', (e) => {
+        const rect = graphCanvas.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+        const mathX = toMathX(px, rect.width);
+        const mathY = toMathY(py, rect.height);
+        graphCoords.textContent = `พิกัด: (x: ${mathX.toFixed(2)}, y: ${mathY.toFixed(2)})`;
+
+        if (isDragging) {
+          const dx = e.clientX - dragStartX;
+          const dy = e.clientY - dragStartY;
+          dragStartX = e.clientX;
+          dragStartY = e.clientY;
+
+          const mathDx = (dx / rect.width) * (viewXMax - viewXMin);
+          const mathDy = (dy / rect.height) * (viewYMax - viewYMin);
+
+          viewXMin -= mathDx;
+          viewXMax -= mathDx;
+          viewYMin += mathDy;
+          viewYMax += mathDy;
+          drawGraph();
+        }
+      });
+
+      // Touch events for Canvas panning
+      graphCanvas.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+          isDragging = true;
+          dragStartX = e.touches[0].clientX;
+          dragStartY = e.touches[0].clientY;
+        }
+      }, { passive: true });
+
+      graphCanvas.addEventListener('touchmove', (e) => {
+        if (isDragging && e.touches.length === 1) {
+          const rect = graphCanvas.getBoundingClientRect();
+          const dx = e.touches[0].clientX - dragStartX;
+          const dy = e.touches[0].clientY - dragStartY;
+          dragStartX = e.touches[0].clientX;
+          dragStartY = e.touches[0].clientY;
+
+          const mathDx = (dx / rect.width) * (viewXMax - viewXMin);
+          const mathDy = (dy / rect.height) * (viewYMax - viewYMin);
+
+          viewXMin -= mathDx;
+          viewXMax -= mathDx;
+          viewYMin += mathDy;
+          viewYMax += mathDy;
+          drawGraph();
+        }
+      }, { passive: true });
+
+      graphCanvas.addEventListener('touchend', () => {
+        isDragging = false;
+      });
+
+      window.addEventListener('resize', () => {
+        if (!grapherView.classList.contains('hidden')) {
+          resizeCanvas();
+          drawGraph();
+        }
+      });
+
+      // Initialize
+      loadHistory();
+      updateDisplay();
+
+    })();
+  </script>
+</body>
+</html>
