@@ -25,8 +25,15 @@
 
 ## วิธีใช้
 
-เปิด `index.html` ในเบราว์เซอร์ หรือผ่าน GitHub Pages
+เปิด `index.html` ในเบราว์เซอร์ หรือผ่าน GitHub Pages (ให้ `tailwind.css` อยู่โฟลเดอร์เดียวกัน)
 
 ## ไลบรารี
 
-- [Tailwind CSS](https://tailwindcss.com/) (Play CDN) สำหรับหน้าตา จึงต้องต่ออินเทอร์เน็ตตอนเปิดครั้งแรก
+- [Tailwind CSS](https://tailwindcss.com/) 3.4.17 สำหรับหน้าตา (ใช้ไฟล์ `tailwind.css` ที่สร้างไว้แล้ว ไม่ต้องต่ออินเทอร์เน็ตเพื่อโหลด Tailwind)
+
+### หน้าตา (Tailwind CSS)
+หน้าเว็บใช้ไฟล์ `tailwind.css` ที่สร้างไว้ล่วงหน้า แทนการโหลด Tailwind Play CDN ทุกครั้งที่เปิด จึงเปิดเร็วขึ้นและไม่มีคำเตือนใน console
+- ถ้าแก้ `index.html` แล้วใช้ class ใหม่ ไม่ต้องทำอะไรเพิ่ม GitHub Action (`.github/workflows/tailwind.yml`) จะสร้าง `tailwind.css` ใหม่ให้เองหลัง push ภายในราว 1 นาที
+- ถ้าจะสร้างเองในเครื่อง: `npx tailwindcss@3.4.17 -i tailwind.input.css -o tailwind.css --minify`
+- ตั้งค่าธีม (สี ฟอนต์) อยู่ใน `tailwind.config.js`
+

@@ -4,33 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>OmniSci - เครื่องคิดเลขวิทยาศาสตร์ออนไลน์</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            brand: {
-              50: '#eef2ff',
-              100: '#e0e7ff',
-              400: '#818cf8',
-              500: '#6366f1',
-              600: '#4f46e5',
-              700: '#4338ca',
-            }
-          }
-        }
-      }
-    }
-  </script>
   <style>
     /* Custom Scrollbar */
     ::-webkit-scrollbar {
@@ -56,6 +32,8 @@
       transform: scale(0.96);
     }
   </style>
+  <!-- Tailwind, prebuilt from tailwind.config.js (see README) -->
+  <link rel="stylesheet" href="tailwind.css">
 </head>
 <body class="bg-slate-900 text-slate-100 min-h-screen font-sans transition-colors duration-200 flex flex-col justify-between">
 
